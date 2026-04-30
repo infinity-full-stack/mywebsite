@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %} Yangiliklar Portali {% endblock title %}</title>
+
+    {% include 'components/_styles.html' %}
+
+
+    <style>
+        .card-img-top { height: 200px; object-fit: cover; }
+        .category-sticky { position: sticky; top: 20px; }
+        .news-card { transition: transform 0.2s; border: none; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .news-card:hover { transform: translateY(-5px); }
+        footer { background-color: #f8f9fa; border-top: 1px solid #dee2e6; }
+    </style>
+</head>
+<body>
+
+<!-- 1. NAVBAR QISMI -->
+    {% include 'layout/navbar.html' %}
+
+
+<!-- 2. ASOSIY KONTENT (CATEGORY VA NEWS) -->
+    <main>
+        {% block main %}
+        {% endblock main %}
+    </main>
+
+<!-- 3. FOOTER QISMI -->
+    {% include 'layout/footer.html' %}
+
+<!-- Bootstrap 5 JS Bundle -->
+    {% include 'components/_scripts.html' %}
+
+</body>
+</html>
