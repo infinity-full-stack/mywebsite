@@ -54,6 +54,15 @@
                     <div class="news-content fs-5" style="line-height: 1.8; color: #333;">
                         {{ new.text|linebreaks }}
                     </div>
+
+                    {% if new.video %}
+                    <div class="mt-4">
+                        <h5 class="fw-bold">Video</h5>
+                        <video controls class="w-100 rounded">
+                            <source src="{{ new.video.url }}">
+                        </video>
+                    </div>
+                    {% endif %}
                 </div>
 
                 <div class="card-footer bg-white p-4 border-top-0">
@@ -66,11 +75,47 @@
                             <a href="{% url 'update_news' new.id %}" class="btn btn-warning">
                                 <i class="fas fa-edit me-2"></i>Tahrirlash
                             </a>
+                            <a href="{% url 'delete_new' new.id %}" class="btn btn-danger">
+                                <i class="fas fa-trash me-2"></i>O'chirish
+                            </a>
                         {% endif %}
                         </div>
                         <button class="btn btn-outline-secondary">
                             <i class="fas fa-share-alt me-2"></i>Ulashish
                         </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-5">
+                <h5 class="fw-bold mb-3">Izohlar ({{ comments.count }})</h5>
+
+                {% for comment in comments %}
+                <div class="card mb-3 border-0 shadow-sm">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-bold">{{ comment.user }}</span>
+                            <small class="text-muted">{{ comment.created|date:"d.m.Y H:i" }}</small>
+                        </div>
+                        <p class="mb-0">{{ comment.text }}</p>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted">Hozircha izoh yo'q.</p>
+                {% endfor %}
+
+                <div class="card border-0 shadow-sm mt-4">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3">Izoh qoldiring</h6>
+                        {% if user.is_staff %}
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="button" class="btn btn-primary">Save Comment (Yuborish)</button>
+                        </form>
+                        {% else %}
+                        <p class="text-muted">Izoh qoldirish uchun admin bo'lish kerak.</p>
+                        {% endif %}
                     </div>
                 </div>
             </div>

@@ -10,10 +10,11 @@
         </button>
         <div class="collapse navbar-collapse" id="mainNav">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item"><a class="nav-link active" href="#">Bosh sahifa</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Siyosat</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Iqtisodiyot</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Sport</a></li>
+                <li class="nav-item"><a class="nav-link active" href="{% url 'home' %}">Bosh sahifa</a></li>
+                {% if user.is_staff %}
+                <li class="nav-item"><a class="nav-link" href="{% url 'create_news' %}">Yangilik qo'shish</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'add_category' %}">Kategoriya qo'shish</a></li>
+                {% endif %}
             </ul>
             <form class="d-flex">
                 <input class="form-control me-2" type="search" placeholder="Qidiruv..." aria-label="Search">
