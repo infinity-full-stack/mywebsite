@@ -1,18 +1,18 @@
 from django.shortcuts import render, redirect
+from django.contrib.auth.decorators import login_required
 
 from .forms import NewForm, CategoryForm, CommentForm
-from .models import Category, New
+from .models import Category, New, Comment
 from django.http import HttpRequest, HttpResponse
 
-# Create your views here.
 
 def home(request):
-    categories=Category.objects.all()
-    news=New.objects.all()
-    context={
-        'categories':categories,
-        'news':news,
-        'title':'News world'
+    categories = Category.objects.all()
+    news = New.objects.all()
+    context = {
+        'categories': categories,
+        'news': news,
+        'title': 'News world'
     }
     return render(request, 'main/index.html', context)
 
@@ -22,7 +22,7 @@ def new_detail(request, new_id):
     new.views_count += 1
     new.save()
     categories = Category.objects.all()
-    comments = new.comments.all()
+    comments = new.comments.order_by('-created')
     form = CommentForm()
 
     context = {
@@ -124,3 +124,43 @@ def delete_category(request, category_id):
         'category': category
     }
     return render(request, 'main/confirm_delete_category.html', context)
+
+
+@login_required(login_url='home')
+def save_comment(request, new_id):
+    new = New.objects.get(id=new_id)
+    if request.method == 'POST':
+        form = CommentForm(data=request.POST)
+        if form.is_valid():
+            comment = form.save(commit=False)
+            comment.new = new
+            comment.user = request.user
+            comment.save()
+    return redirect('detail', new_id=new.pk)
+
+
+@login_required(login_url='home')
+def update_comment(request, new_id, comment_id):
+    comment = Comment.objects.get(id=comment_id, new_id=new_id)
+    context = {}
+    if request.user == comment.user:
+        if request.method == 'POST':
+            form = CommentForm(data=request.POST, instance=comment)
+            if form.is_valid():
+                form.save()
+                return redirect('detail', new_id=new_id)
+        context['form'] = CommentForm(instance=comment)
+        context['comment'] = comment
+    return render(request, 'main/update_comment.html', context)
+
+
+@login_required(login_url='home')
+def delete_comment(request, comment_id):
+    comment = Comment.objects.get(pk=comment_id)
+    if comment.user == request.user or request.user.is_superuser:
+        if request.method == 'POST':
+            new_id = comment.new.pk
+            comment.delete()
+            return redirect('detail', new_id=new_id)
+        return render(request, 'main/confirm_delete_comment.html', {'comment': comment})
+    return redirect('home')

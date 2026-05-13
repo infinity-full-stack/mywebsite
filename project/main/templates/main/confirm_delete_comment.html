@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block main %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 shadow-sm p-4 border rounded bg-white text-center">
+            <h4 class="mb-3">Izohni o'chirish</h4>
+            <p><b>"{{ comment.text|truncatechars:60 }}"</b> izohini rostdan ham o'chirmoqchimisiz?</p>
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger me-2">Ha, o'chirish</button>
+            </form>
+            <a href="{% url 'detail' comment.new.id %}" class="btn btn-success mt-2">Ortga</a>
+        </div>
+    </div>
+</div>
+{% endblock main %}

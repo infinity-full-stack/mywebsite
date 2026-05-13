@@ -97,7 +97,19 @@
                             <span class="fw-bold">{{ comment.user }}</span>
                             <small class="text-muted">{{ comment.created|date:"d.m.Y H:i" }}</small>
                         </div>
-                        <p class="mb-0">{{ comment.text }}</p>
+                        <p class="mb-2">{{ comment.text }}</p>
+                        <div class="d-flex gap-2">
+                            {% if user == comment.user %}
+                            <a href="{% url 'update_comment' new.id comment.id %}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit me-1"></i>Tahrirlash
+                            </a>
+                            {% endif %}
+                            {% if user == comment.user or user.is_superuser %}
+                            <a href="{% url 'delete_comment' comment.id %}" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash me-1"></i>O'chirish
+                            </a>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
                 {% empty %}
@@ -107,14 +119,14 @@
                 <div class="card border-0 shadow-sm mt-4">
                     <div class="card-body">
                         <h6 class="fw-bold mb-3">Izoh qoldiring</h6>
-                        {% if user.is_staff %}
-                        <form method="post">
+                        {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'save_comment' new.id %}">
                             {% csrf_token %}
                             {{ form.as_p }}
-                            <button type="button" class="btn btn-primary">Save Comment (Yuborish)</button>
+                            <button type="submit" class="btn btn-primary mt-2">Yuborish</button>
                         </form>
                         {% else %}
-                        <p class="text-muted">Izoh qoldirish uchun admin bo'lish kerak.</p>
+                        <p class="text-muted">Izoh qoldirish uchun <a href="{% url 'login' %}">tizimga kiring</a>.</p>
                         {% endif %}
                     </div>
                 </div>
