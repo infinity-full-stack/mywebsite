@@ -1,14 +1,32 @@
+from django.db.models import Exists, OuterRef, Value, BooleanField
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 
 from .forms import NewForm, CategoryForm, CommentForm
-from .models import Category, New, Comment
+from .models import Category, New, Comment, NewLike
 from django.http import HttpRequest, HttpResponse
 
 
 def home(request):
     categories = Category.objects.all()
-    news = New.objects.all()
+    if request.user.is_authenticated:
+        if request.GET.get('q'):
+            news = New.objects.filter(
+                newlike__user=request.user
+            ).annotate(
+                is_like=Value(True, output_field=BooleanField())
+            )
+        else:
+            news = New.objects.annotate(
+                is_like=Exists(
+                    NewLike.objects.filter(
+                        user=request.user,
+                        new=OuterRef('pk')
+                    )
+                )
+            )
+    else:
+        news = New.objects.all()
     context = {
         'categories': categories,
         'news': news,
@@ -164,3 +182,11 @@ def delete_comment(request, comment_id):
             return redirect('detail', new_id=new_id)
         return render(request, 'main/confirm_delete_comment.html', {'comment': comment})
     return redirect('home')
+
+
+@login_required(login_url='home')
+def add_like_for_new(request, new_id):
+    new_like, created = NewLike.objects.get_or_create(new_id=new_id, user=request.user)
+    if not created:
+        new_like.delete()
+    return redirect(request.META.get('HTTP_REFERER', 'home'))

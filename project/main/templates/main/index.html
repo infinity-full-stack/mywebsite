@@ -1,4 +1,9 @@
 {% extends 'base.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/like_style.css' %}">
+{% endblock style %}
 
 {% block main %}
 <div class="container my-5">
@@ -65,6 +70,11 @@
                             <img src="https://via.placeholder.com/400x250?text=No+Image" class="card-img-top" alt="...">
                             {% endif %}
                             </a>
+                            {% if user.is_authenticated %}
+                            <div class="like-btn {% if item.is_like %}liked{% endif %}">
+                                <a href="{% url 'add_like_for_new' item.id %}" style="text-decoration: none;">❤</a>
+                            </div>
+                            {% endif %}
                             <span class="position-absolute top-0 start-0 m-2 badge bg-danger text-uppercase">
                                 {{ item.category.name }}
                             </span>

@@ -15,7 +15,7 @@ class New(models.Model):
     text = models.TextField()
     date = models.DateField(blank=True, null=True)
     image = models.ImageField(upload_to='images/', blank=True, null=True)
-    video = models.FileField(upload_to='videos/',blank=True,null=True,validators=[FileExtensionValidator(allowed_extensions=['mp4', 'avi', 'mov'])])
+    video = models.FileField(upload_to='videos/', blank=True, null=True, validators=[FileExtensionValidator(allowed_extensions=['mp4', 'avi', 'mov'])])
     views_count = models.IntegerField(default=0)
     rating = models.IntegerField(default=1, validators=[MinValueValidator(1), MaxValueValidator(10)])
     category = models.ForeignKey(Category, on_delete=models.CASCADE)
@@ -35,3 +35,11 @@ class Comment(models.Model):
 
     def __repr__(self):
         return self.text
+
+
+class NewLike(models.Model):
+    new = models.ForeignKey(New, on_delete=models.CASCADE)
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+
+    def __str__(self):
+        return self.new.name
